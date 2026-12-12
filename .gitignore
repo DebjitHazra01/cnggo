@@ -1,0 +1,13 @@
+# Backend .env & runtime artifacts
+backend/.env
+*.db
+backend/.venv/
+**/__pycache__/
+*.pyc
+backend/.pytest_cache/
+
+# Frontend .env & build
+frontend/.env
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
