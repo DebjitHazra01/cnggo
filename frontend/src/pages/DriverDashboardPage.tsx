@@ -14,6 +14,7 @@ import { FreshnessBadge, StatusBadge, VerificationBadge } from '../components/St
 import { useAuth } from '../context/AuthContext';
 import { api, getRecentlyViewedStations } from '../services/api';
 import { DriverReport, Station } from '../types';
+import { getCurrentCoordinates } from '../utils/location';
 
 export const DriverDashboardPage: React.FC = () => {
   const { user } = useAuth();
@@ -29,16 +30,9 @@ export const DriverDashboardPage: React.FC = () => {
 
   useEffect(() => {
     setRecentStations(getRecentlyViewedStations());
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) =>
-          setCoords({
-            lat: Number(pos.coords.latitude.toFixed(5)),
-            lng: Number(pos.coords.longitude.toFixed(5)),
-          }),
-        () => {}
-      );
-    }
+    getCurrentCoordinates()
+      .then((c) => setCoords(c))
+      .catch(() => undefined);
   }, []);
 
   useEffect(() => {

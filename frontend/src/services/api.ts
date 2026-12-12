@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import {
   AnalyticsOverview,
   DriverReport,
@@ -10,7 +11,11 @@ import {
   User,
 } from '../types';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
+const NATIVE_API_BASE =
+  import.meta.env.VITE_NATIVE_API_BASE_URL || 'https://cnggo-app.onrender.com/api';
+const API_BASE = Capacitor.isNativePlatform()
+  ? NATIVE_API_BASE
+  : import.meta.env.VITE_API_BASE_URL || '/api';
 const TOKEN_KEY = 'smart_cng_token';
 const CACHE_STATIONS_KEY = 'smart_cng_cached_stations';
 const CACHE_SYNC_KEY = 'smart_cng_last_sync';

@@ -23,6 +23,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { api, getOfflineCachedStations } from '../services/api';
 import { Station } from '../types';
+import { getCurrentCoordinates } from '../utils/location';
 
 export const StationFinderPage: React.FC = () => {
   const { user } = useAuth();
@@ -134,27 +135,16 @@ export const StationFinderPage: React.FC = () => {
   }, [fetchStations]);
 
   const detectGPS = () => {
-    if (!navigator.geolocation) {
-      setGpsStatus('Geolocation not supported by browser; use global city search.');
-      return;
-    }
     setGpsStatus('Detecting GPS coordinates...');
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
+    getCurrentCoordinates(8000)
+      .then((c) => {
         setDiscoveryMsg('');
-        setCoords({
-          lat: Number(pos.coords.latitude.toFixed(5)),
-          lng: Number(pos.coords.longitude.toFixed(5)),
-        });
-        setGpsStatus(
-          `GPS Active (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)})`
-        );
-      },
-      () => {
+        setCoords(c);
+        setGpsStatus(`GPS Active (${c.lat.toFixed(4)}, ${c.lng.toFixed(4)})`);
+      })
+      .catch(() => {
         setGpsStatus('Location permission denied; search any city worldwide below.');
-      },
-      { timeout: 8000 }
-    );
+      });
   };
 
   const handleCitySearch = async (e: React.FormEvent) => {

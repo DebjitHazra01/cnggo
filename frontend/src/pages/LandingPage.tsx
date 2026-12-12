@@ -17,6 +17,7 @@ import {
 import { CITY_HUB_GROUPS, HIGHWAY_CORRIDORS } from '../data/locations';
 import { api, getOfflineCachedStations } from '../services/api';
 import { Station } from '../types';
+import { getCurrentCoordinates } from '../utils/location';
 
 const FEATURED_CITIES = [
   ...CITY_HUB_GROUPS[1].cities.slice(0, 3), // Delhi, Noida, Gurugram
@@ -38,16 +39,9 @@ export const LandingPage: React.FC = () => {
   const [searching, setSearching] = useState(false);
 
   useEffect(() => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) =>
-          setCoords({
-            lat: Number(pos.coords.latitude.toFixed(5)),
-            lng: Number(pos.coords.longitude.toFixed(5)),
-          }),
-        () => {}
-      );
-    }
+    getCurrentCoordinates()
+      .then((c) => setCoords(c))
+      .catch(() => undefined);
   }, []);
 
   useEffect(() => {
@@ -88,21 +82,15 @@ export const LandingPage: React.FC = () => {
   };
 
   const handleUseMyGps = () => {
-    if (!navigator.geolocation) {
-      navigate('/finder');
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
+    getCurrentCoordinates(6000)
+      .then((c) => {
         navigate(
-          `/finder?lat=${pos.coords.latitude.toFixed(5)}&lng=${pos.coords.longitude.toFixed(
+          `/finder?lat=${c.lat.toFixed(5)}&lng=${c.lng.toFixed(
             5
           )}&label=${encodeURIComponent('My GPS Location')}`
         );
-      },
-      () => navigate('/finder'),
-      { timeout: 6000 }
-    );
+      })
+      .catch(() => navigate('/finder'));
   };
 
   return (

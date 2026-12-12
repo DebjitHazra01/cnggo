@@ -10,6 +10,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import { NotificationItem } from '../types';
+import { InstallAppButton } from './InstallAppButton';
 
 export const Navbar: React.FC = () => {
   const { user, logout, unreadNotifications, isOffline, refreshProfile } = useAuth();
@@ -100,6 +101,7 @@ export const Navbar: React.FC = () => {
         </div>
 
         <div className="hidden items-center gap-3 md:flex">
+          <InstallAppButton />
           {user ? (
             <>
               <div className="relative">
@@ -217,7 +219,8 @@ export const Navbar: React.FC = () => {
               </Link>
             ))}
           </div>
-          <div className="mt-4 border-t border-slate-100 pt-4">
+          <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">
+            <InstallAppButton mobile />
             {user ? (
               <div className="flex items-center justify-between">
                 <div>
