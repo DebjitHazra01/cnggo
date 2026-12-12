@@ -137,6 +137,11 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
+  deleteAccount: () =>
+    request<{ message: string }>('/auth/account', {
+      method: 'DELETE',
+    }),
+
   // Stations
   getStations: async (params?: {
     search?: string;

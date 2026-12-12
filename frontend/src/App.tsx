@@ -16,6 +16,7 @@ import { AnalyticsDashboardPage } from './pages/AnalyticsDashboardPage';
 import { OperatorDashboardPage } from './pages/OperatorDashboardPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { PricingPage } from './pages/PricingPage';
+import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 
 export function App() {
   return (
@@ -36,6 +37,7 @@ export function App() {
               <Route path="/stations/:id" element={<StationDetailsPage />} />
               <Route path="/analytics" element={<AnalyticsDashboardPage />} />
               <Route path="/pricing" element={<PricingPage />} />
+              <Route path="/privacy" element={<PrivacyPolicyPage />} />
 
               <Route
                 path="/dashboard"

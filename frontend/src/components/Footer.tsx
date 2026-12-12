@@ -149,9 +149,14 @@ export const Footer: React.FC = () => (
 
       {/* Bottom Legal / Attribution Bar */}
       <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-slate-100 pt-6 text-[11px] text-slate-500 sm:flex-row sm:items-center">
-        <p>© 2026–27 CNGGo. All rights reserved.</p>
+        <div className="flex flex-wrap items-center gap-4">
+          <p>© 2026–27 CNGGo. All rights reserved.</p>
+          <Link to="/privacy" className="font-medium text-slate-600 underline hover:text-emerald-700">
+            Privacy Policy &amp; Account Deletion
+          </Link>
+        </div>
         <p>
-          Station locations combine verified listings & OpenStreetMap data; queue estimates reflect
+          Station locations combine verified listings &amp; OpenStreetMap data; queue estimates reflect
           community reports and baseline modeling.
         </p>
       </div>

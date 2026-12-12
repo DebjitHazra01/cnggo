@@ -254,3 +254,50 @@ def test_razorpay_10rs_order_and_signature_verification():
 
         db.session.remove()
         db.drop_all()
+
+
+def test_account_deletion(client):
+    reg = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Temp Driver",
+            "email": "delete.me@smartcng.demo",
+            "password": "Delete@123",
+            "role": "driver",
+        },
+    )
+    assert reg.status_code == 201
+    token = reg.get_json()["token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # Create a report, review, and chat message tied to this account
+    rep = client.post(
+        "/api/reports",
+        headers=headers,
+        json={"station_id": 1, "reported_status": "open", "reported_queue_length": 2},
+    )
+    assert rep.status_code == 201
+
+    rev = client.post(
+        "/api/stations/1/reviews",
+        headers=headers,
+        json={"rating": 5, "comment": "Quick pump"},
+    )
+    assert rev.status_code == 201
+
+    msg = client.post(
+        "/api/stations/1/chat",
+        headers=headers,
+        json={"message": "Open now"},
+    )
+    assert msg.status_code == 201
+
+    deleted = client.delete("/api/auth/account", headers=headers)
+    assert deleted.status_code == 200
+
+    # Login should no longer succeed after permanent deletion
+    login_after = client.post(
+        "/api/auth/login",
+        json={"email": "delete.me@smartcng.demo", "password": "Delete@123"},
+    )
+    assert login_after.status_code == 401

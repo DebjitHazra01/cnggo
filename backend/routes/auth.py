@@ -1,7 +1,17 @@
 import secrets
 from flask import Blueprint, request, jsonify, g
 from extensions import db
-from models import User, Subscription, Notification
+from models import (
+    DriverReport,
+    FavouriteStation,
+    Notification,
+    StationChatMessage,
+    StationOperator,
+    StationReview,
+    StationVerification,
+    Subscription,
+    User,
+)
 from utils.auth import hash_password, verify_password, create_access_token, jwt_required
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
@@ -132,3 +142,23 @@ def update_profile():
 
     db.session.commit()
     return jsonify({"user": user.to_dict()}), 200
+
+
+@auth_bp.delete("/account")
+@jwt_required
+def delete_account():
+    user = g.current_user
+    DriverReport.query.filter_by(user_id=user.id).delete()
+    StationOperator.query.filter_by(user_id=user.id).delete()
+    FavouriteStation.query.filter_by(user_id=user.id).delete()
+    Subscription.query.filter_by(user_id=user.id).delete()
+    Notification.query.filter_by(user_id=user.id).delete()
+    StationReview.query.filter_by(user_id=user.id).delete()
+    StationChatMessage.query.filter_by(user_id=user.id).delete()
+    StationVerification.query.filter_by(submitted_by_id=user.id).delete()
+    StationVerification.query.filter_by(reviewed_by_id=user.id).update(
+        {"reviewed_by_id": None}
+    )
+    db.session.delete(user)
+    db.session.commit()
+    return jsonify({"message": "Account and personal data deleted permanently."}), 200

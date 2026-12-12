@@ -11,7 +11,7 @@ on:
 
 jobs:
   build-android:
-    name: Build Android APK
+    name: Build Android APK & Play Store AAB
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -42,17 +42,50 @@ jobs:
           npm run build
           npx cap sync android
 
-      - name: Build Debug APK
+      - name: Prepare Play Store Release Keystore (if configured)
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "${{ github.workspace }}/frontend/android/upload-keystore.jks"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Debug APK & Release AAB
         working-directory: frontend/android
+        env:
+          ANDROID_KEYSTORE_FILE: ${{ steps.signing.outputs.signed == 'true' && format('{0}/frontend/android/upload-keystore.jks', github.workspace) || '' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug bundleRelease --no-daemon
 
       - name: Upload CNGGo Android APK
         uses: actions/upload-artifact@v4
         with:
           name: CNGGo-Android-APK
           path: frontend/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
+      - name: Upload Signed Play Store AAB
+        if: steps.signing.outputs.signed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: CNGGo-PlayStore-Signed-AAB
+          path: frontend/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
+
+      - name: Upload Unsigned Release AAB (add keystore secrets to sign)
+        if: steps.signing.outputs.signed != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: CNGGo-Android-AAB-Unsigned
+          path: frontend/android/app/build/outputs/bundle/release/app-release.aab
           retention-days: 30
 
   build-ios:
